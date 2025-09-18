@@ -1,5 +1,5 @@
 use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
-use eyes::{parse_ports, scan, ScanConfig};
+use eyes::{parse_ports, scan_internal, ScanConfig};
 use std::net::SocketAddr;
 
 #[tokio::main]
@@ -10,7 +10,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let scan_config = init_scan_config(args);
 
     // Begin scan
-    scan(&scan_config).await;
+    scan_internal(scan_config).await;
 
     Ok(())
 }
@@ -86,8 +86,8 @@ fn init_scan_config(args: ArgMatches) -> ScanConfig {
     };
 
     // Build config
-    ScanConfig::new(target_ip, ports)
-        .with_concurrency(concurrency)
-        .with_timeout(timeout)
-        .with_verbose(verbose)
+    ScanConfig::new_internal(target_ip, ports)
+        .with_concurrency_internal(concurrency)
+        .with_timeout_internal(timeout)
+        .with_verbose_internal(verbose)
 }
