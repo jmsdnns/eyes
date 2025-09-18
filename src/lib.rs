@@ -1,8 +1,8 @@
+use futures::{stream, StreamExt};
 use std::{
     net::{IpAddr, SocketAddr},
     time::Duration,
 };
-use futures::{stream, StreamExt};
 use tokio::net::TcpStream;
 
 #[derive(Debug, Clone)]
@@ -48,24 +48,24 @@ pub fn parse_ports(ports_arg: String) -> Vec<u16> {
         let ps = ports_arg.split(",");
         for p in ps {
             if p.contains("-") {
-                let range: Vec<u16> = p.split('-').map(|x: &str| x.parse::<u16>().unwrap()).collect();
+                let range: Vec<u16> = p
+                    .split('-')
+                    .map(|x: &str| x.parse::<u16>().unwrap())
+                    .collect();
                 ports.extend(range[0]..=range[1]);
-            }
-            else {
-                if let Ok(p) = p.parse::<u16>() {
-                    ports.push(p);
-                }
+            } else if let Ok(p) = p.parse::<u16>() {
+                ports.push(p);
             }
         }
-    }
-    else if ports_arg.contains("-") {
-        let range: Vec<u16> = ports_arg.split('-').map(|x: &str| x.parse::<u16>().unwrap()).collect();
+    } else if ports_arg.contains("-") {
+        let range: Vec<u16> = ports_arg
+            .split('-')
+            .map(|x: &str| x.parse::<u16>().unwrap())
+            .collect();
         ports.extend(range[0]..=range[1]);
-    }
-    else if let Ok(p) = ports_arg.parse::<u16>() {
+    } else if let Ok(p) = ports_arg.parse::<u16>() {
         ports.push(p);
-    }
-    else {
+    } else {
         ports.extend(1..=1024);
     }
 
@@ -74,7 +74,11 @@ pub fn parse_ports(ports_arg: String) -> Vec<u16> {
 
 pub async fn scan(sc: &ScanConfig) {
     if sc.verbose {
-        println!("[eyes] Scanning {} ports on {}", sc.ports.len(), sc.target_ip);
+        println!(
+            "[eyes] Scanning {} ports on {}",
+            sc.ports.len(),
+            sc.target_ip
+        );
         println!("[eyes] Concurrency: {}", sc.concurrency);
         println!("[eyes] Timeout: {}", sc.timeout);
     }
@@ -90,10 +94,15 @@ pub async fn scan(sc: &ScanConfig) {
 
 async fn open_port(c: &ScanConfig, port: u16) {
     let timeout = Duration::from_secs(c.timeout);
-    let socket_address = SocketAddr::new(c.target_ip.clone(), port);
+    let socket_address = SocketAddr::new(c.target_ip, port);
 
     match tokio::time::timeout(timeout, TcpStream::connect(&socket_address)).await {
         Ok(Ok(_)) => println!("{}: open", port),
-        _ => if c.verbose { println!("{}: closed", port); }
+        _ => {
+            if c.verbose {
+                println!("{}: closed", port);
+            }
+        }
     }
 }
+

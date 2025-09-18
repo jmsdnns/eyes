@@ -1,6 +1,6 @@
+use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
+use eyes::{parse_ports, scan, ScanConfig};
 use std::net::SocketAddr;
-use clap::{Command, Arg, ArgAction, ArgMatches, value_parser};
-use eyes::{ScanConfig, parse_ports, scan};
 
 #[tokio::main]
 async fn main() -> Result<(), anyhow::Error> {
@@ -17,7 +17,7 @@ async fn main() -> Result<(), anyhow::Error> {
 
 /// Creates and configures the CLI argument structure
 fn init_cli() -> Command {
-    let cli = Command::new("eyes")
+    Command::new("eyes")
         // <target>
         .arg(
             Arg::new("target")
@@ -60,9 +60,7 @@ fn init_cli() -> Command {
                 .default_value("3"),
         )
         // print help if no cli args are given
-        .arg_required_else_help(true);
-
-    return cli
+        .arg_required_else_help(true)
 }
 
 /// Converts CLI args into a `ScanConfig` instance
@@ -75,16 +73,16 @@ fn init_scan_config(args: ArgMatches) -> ScanConfig {
     // Optional CLI params
     let verbose = args.get_flag("verbose");
     let concurrency = match args.get_one::<usize>("concurrency") {
-        Some(c) => usize::from(*c),
-        _ => 1000
+        Some(c) => *c,
+        _ => 1000,
     };
     let ports = match args.get_one::<String>("ports") {
         Some(p) => parse_ports(String::from(p)),
-        _ => parse_ports(String::from("1-1024"))
+        _ => parse_ports(String::from("1-1024")),
     };
     let timeout = match args.get_one::<u64>("timeout") {
-        Some(t) => u64::from(*t),
-        _ => 3
+        Some(t) => *t,
+        _ => 3,
     };
 
     // Build config
@@ -93,4 +91,3 @@ fn init_scan_config(args: ArgMatches) -> ScanConfig {
         .with_timeout(timeout)
         .with_verbose(verbose)
 }
-
